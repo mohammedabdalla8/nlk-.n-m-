@@ -24,9 +24,18 @@ jobs:
           flutter-version: '3.22.2'
           channel: 'stable'
 
-      - name: Fix Pubspec Name Issue
+      - name: Force Fix Pubspec Name
         run: |
-          sed -i 's/^name: .*/name: smart_teacher_app/' pubspec.yaml
+          python3 -c "
+          with open('pubspec.yaml', 'r') as f:
+              lines = f.readlines()
+          with open('pubspec.yaml', 'w') as f:
+              for line in lines:
+                  if line.startswith('name:'):
+                      f.write('name: smart_teacher_app\n')
+                  else:
+                      f.write(line)
+          "
 
       - name: Upgrade Android Gradle Files
         run: |
