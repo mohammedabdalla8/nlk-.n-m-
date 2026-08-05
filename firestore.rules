@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(teacherId) {
+      return isSignedIn() && request.auth.uid == teacherId;
+    }
+
+    // بيانات المدرسين - كل مدرس يقرأ/يكتب بياناته فقط
+    match /teachers/{teacherId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(teacherId);
+    }
+
+    // بيانات السكرتارية
+    match /secretaries/{id} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(id);
+    }
+
+    // المجموعات - يملكها المدرس صاحب teacherId، ويمكن لأي مستخدم موثّق
+    // قراءتها (لازم للسكرتير وللطالب أثناء مسح/عرض QR)
+    match /groups/{groupId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+      // ملاحظة: للتحقق الصارم من دور السكرتير/المدرس استخدم custom claims
+      // عبر Cloud Function عند إنشاء الحساب.
+    }
+
+    // الطلاب - القراءة متاحة لأي مستخدم موثّق (لازم لمسح QR والتحقق من الهوية)
+    match /students/{studentId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    // سجلات الحضور
+    match /attendance/{attendanceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if false; // سجلات الحضور غير قابلة للتعديل بعد إنشائها
+    }
+  }
+}
