@@ -21,11 +21,14 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.2' # تم التحديث لإصدار أсуث يتوافق مع الحزم الحالية
+          flutter-version: '3.22.2'
           channel: 'stable'
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Upgrade Android Project (Fix Gradle)
+        run: flutter create . --platforms=android --org com.example.smartteacher
 
       - name: Build APK (Release)
         run: flutter build apk --release
