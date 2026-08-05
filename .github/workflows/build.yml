@@ -31,6 +31,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Upgrade Android Gradle Files
+        run: |
+          rm -rf android
+          flutter create . --platforms=android --org com.example.smartteacher
+
       - name: Build APK (Release)
         run: flutter build apk --release
 
@@ -39,3 +44,4 @@ jobs:
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
+        
