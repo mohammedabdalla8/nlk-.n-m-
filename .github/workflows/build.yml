@@ -21,10 +21,10 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.2'
+          flutter-version: '3.19.6'
           channel: 'stable'
 
-      - name: Force Fix Pubspec Name
+      - name: Force Fix Pubspec
         run: |
           python3 -c "
           with open('pubspec.yaml', 'r') as f:
@@ -37,7 +37,7 @@ jobs:
                       f.write(line)
           "
 
-      - name: Upgrade Android Gradle Files
+      - name: Recreate Android Project
         run: |
           rm -rf android
           flutter create . --platforms=android --org com.example.smartteacher
@@ -46,7 +46,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK (Release)
-        run: flutter build apk --release
+        run: flutter build apk --release --no-sound-null-safety || flutter build apk --release
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
